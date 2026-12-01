@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#050507">
@@ -9,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>GPS Speedometer — OLED Cockpit</title>
+<link rel="manifest" href="manifest.json">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -67,7 +67,7 @@ body.hud #app{transform:scaleX(-1)}
 .bars.on1 span:nth-child(-n+1),.bars.on2 span:nth-child(-n+2),
 .bars.on3 span:nth-child(-n+3),.bars.on4 span:nth-child(-n+4){background:var(--cyan)}
 .bars.bad span{background:var(--crimson)!important}
-.wakelock-pill.active{color:var(--cyan)}
+#wakePill.active{color:var(--cyan)}
 .battery-pill svg{flex:none}
 .unit-switch{display:flex;border-radius:999px;overflow:hidden;border:1px solid var(--border);background:rgba(255,255,255,.05)}
 .unit-switch button{
@@ -271,13 +271,13 @@ function haversine(lat1,lon1,lat2,lon2){
 }
 
 /* ================= GAUGE (SVG) ================= */
-const ARC_START=150, ARC_SWEEP=240, CX=150, CY=150, R=118;
+const ARC_START=240, ARC_SWEEP=240, CX=150, CY=150, R=118;
 const svgNS="http://www.w3.org/2000/svg";
 function polar(r,deg){const a=(deg-90)*Math.PI/180;return [CX+r*Math.cos(a),CY+r*Math.sin(a)];}
 function arcPath(r,startDeg,endDeg){
-  const [x1,y1]=polar(r,endDeg),[x2,y2]=polar(r,startDeg);
+  const [x1,y1]=polar(r,startDeg),[x2,y2]=polar(r,endDeg);
   const large=(endDeg-startDeg)>180?1:0;
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 function gaugeMaxKmh(){
   return Math.max(120, Math.ceil((S.speedLimitKmh*1.35+25)/10)*10);
@@ -583,8 +583,7 @@ function demoStep(){
 function toggleDemo(){
   ensureAudio();
   if(S.demo){
-    clearInterval(S.demoTimer); S.demoTimer=null; S.demo=false;
-    $("btnDemo").classList.remove("on"); $("btnDemo").textContent="Demo / Simulasi";
+    pauseSession();
   }else{
     S.demo=true;
     $("btnDemo").classList.add("on"); $("btnDemo").textContent="Stop Simulasi";
